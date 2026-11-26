@@ -1,0 +1,105 @@
+<Window x:Class="Wbh.App.AddCountryWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Add country"
+        Width="460" Height="600"
+        WindowStyle="None" ResizeMode="NoResize" ShowInTaskbar="False"
+        WindowStartupLocation="CenterOwner"
+        Background="{DynamicResource Bg}"
+        Foreground="{DynamicResource T1}"
+        FontFamily="Segoe UI Variable Text, Segoe UI"
+        FontSize="14"
+        UseLayoutRounding="True"
+        SnapsToDevicePixels="True"
+        TextOptions.TextFormattingMode="Display"
+        FocusManager.FocusedElement="{Binding ElementName=SearchBox}">
+
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
+    </Window.Resources>
+
+    <Border BorderBrush="{DynamicResource Stroke2}" BorderThickness="1">
+        <DockPanel>
+            <!-- Title and search. The title area is the drag handle. -->
+            <StackPanel DockPanel.Dock="Top" Margin="24,24,24,12">
+                <StackPanel Background="Transparent" MouseLeftButtonDown="OnTitleMouseDown">
+                    <TextBlock Text="Add country" FontFamily="Segoe UI Variable Display, Segoe UI" FontSize="20" FontWeight="SemiBold" />
+                    <TextBlock Text="Search by country, city or time zone, then pick the zones to show." FontSize="13"
+                               Foreground="{DynamicResource T2}" Margin="0,2,0,12" TextWrapping="Wrap" />
+                </StackPanel>
+                <TextBox x:Name="SearchBox" Style="{StaticResource SearchBox}" Tag="Country, city or time zone"
+                         Text="{Binding Query, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Search countries" />
+            </StackPanel>
+
+            <!-- What is picked, and the two actions. -->
+            <Border DockPanel.Dock="Bottom" BorderBrush="{DynamicResource Stroke}" BorderThickness="0,1,0,0" Background="{DynamicResource Layer}" Padding="24,16,24,24">
+                <StackPanel>
+                    <TextBlock Text="{Binding SelectionText}" FontSize="12" Foreground="{DynamicResource T3}" Margin="0,0,0,12" Typography.NumeralAlignment="Tabular" />
+                    <UniformGrid Columns="2">
+                        <Button Style="{StaticResource AccentButton}" Content="Add country" IsDefault="True" IsEnabled="{Binding CanAdd}" Click="OnAddClick" Margin="0,0,4,0" />
+                        <Button Style="{StaticResource PlainButton}" Content="Cancel" IsCancel="True" Margin="4,0,0,0" />
+                    </UniformGrid>
+                </StackPanel>
+            </Border>
+
+            <Grid>
+                <ScrollViewer Style="{StaticResource ListScroll}">
+                    <ItemsControl ItemsSource="{Binding Rows}" Margin="16,0,16,12" Focusable="False" AutomationProperties.Name="Countries">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Margin="0,0,0,2">
+                                    <Button x:Name="Row" Style="{StaticResource RowButton}" Padding="10,0" MinHeight="48"
+                                            Command="{Binding PickCommand}" IsEnabled="{Binding CanPick}" AutomationProperties.Name="{Binding Name}">
+                                        <DockPanel>
+                                            <Border DockPanel.Dock="Left" Style="{StaticResource CodeChip}" Margin="0,0,12,0">
+                                                <TextBlock Style="{StaticResource CodeChipText}" Text="{Binding Code}" />
+                                            </Border>
+                                            <TextBlock x:Name="AddedMark" DockPanel.Dock="Right" Text="Added" FontSize="12" Foreground="{DynamicResource T3}"
+                                                       VerticalAlignment="Center" Visibility="{Binding IsAdded, Converter={StaticResource BoolToVisibility}}" />
+                                            <Path x:Name="Chevron" DockPanel.Dock="Right" Style="{StaticResource Icon}" Data="{StaticResource IconChevronDown}"
+                                                  VerticalAlignment="Center" RenderTransformOrigin="0.5,0.5"
+                                                  Visibility="{Binding CanPick, Converter={StaticResource BoolToVisibility}}" />
+                                            <StackPanel VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding Name}" />
+                                                <TextBlock Text="{Binding Summary}" FontSize="12" Foreground="{DynamicResource T3}" Typography.NumeralAlignment="Tabular" />
+                                            </StackPanel>
+                                        </DockPanel>
+                                    </Button>
+
+                                    <!-- Zones of the picked country. -->
+                                    <ItemsControl ItemsSource="{Binding Zones}" Margin="40,4,0,8" Focusable="False"
+                                                  Visibility="{Binding IsOpen, Converter={StaticResource BoolToVisibility}}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <CheckBox Style="{StaticResource Check}" FontSize="13" IsChecked="{Binding IsChosen, Mode=TwoWay}" AutomationProperties.Name="{Binding Name}">
+                                                    <DockPanel>
+                                                        <TextBlock DockPanel.Dock="Right" Text="{Binding Offset}" FontSize="12" Foreground="{DynamicResource T3}"
+                                                                   VerticalAlignment="Center" Margin="12,0,0,0" Typography.NumeralAlignment="Tabular" />
+                                                        <TextBlock Text="{Binding Name}" VerticalAlignment="Center" />
+                                                    </DockPanel>
+                                                </CheckBox>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+                                <DataTemplate.Triggers>
+                                    <DataTrigger Binding="{Binding IsOpen}" Value="True">
+                                        <Setter TargetName="Row" Property="Background" Value="{DynamicResource Hover}" />
+                                        <Setter TargetName="Chevron" Property="RenderTransform">
+                                            <Setter.Value>
+                                                <RotateTransform Angle="180" />
+                                            </Setter.Value>
+                                        </Setter>
+                                    </DataTrigger>
+                                </DataTemplate.Triggers>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+
+                <TextBlock Text="{Binding EmptyText}" FontSize="13" Foreground="{DynamicResource T3}" HorizontalAlignment="Center" Margin="0,32,0,0"
+                           Visibility="{Binding IsEmpty, Converter={StaticResource BoolToVisibility}}" />
+            </Grid>
+        </DockPanel>
+    </Border>
+</Window>

@@ -1,0 +1,521 @@
+<Window x:Class="Wbh.App.SettingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:core="clr-namespace:Wbh.Core"
+        xmlns:local="clr-namespace:Wbh.App"
+        Title="Settings"
+        Width="920" Height="700" MinWidth="760" MinHeight="480"
+        WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource Bg}"
+        Foreground="{DynamicResource T1}"
+        FontFamily="Segoe UI Variable Text, Segoe UI"
+        FontSize="14"
+        UseLayoutRounding="True"
+        SnapsToDevicePixels="True"
+        TextOptions.TextFormattingMode="Display">
+
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
+
+        <!-- A read-only row on the Local time page: label on the left, value on the right. -->
+        <Style x:Key="ValueCard" TargetType="Border" BasedOn="{StaticResource Card}">
+            <Setter Property="MinHeight" Value="52" />
+        </Style>
+
+        <Style x:Key="LinkButton" TargetType="Button">
+            <Setter Property="Foreground" Value="{DynamicResource Accent}" />
+            <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}" />
+            <Setter Property="HorizontalAlignment" Value="Left" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="Transparent" Padding="2">
+                            <TextBlock x:Name="Text" Text="{TemplateBinding Content}" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Text" Property="TextDecorations" Value="Underline" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="280" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <!-- Navigation -->
+        <StackPanel Margin="16,12,12,16">
+            <StackPanel Margin="4,6,4,18">
+                <TextBlock Text="World Business Hours" FontWeight="SemiBold" />
+                <TextBlock x:Name="VersionText" FontSize="12" Foreground="{DynamicResource T3}" />
+            </StackPanel>
+            <ListBox Style="{StaticResource NavList}" ItemContainerStyle="{StaticResource NavItem}"
+                     ItemsSource="{Binding Navigation}" SelectedItem="{Binding SelectedNav, Mode=TwoWay}"
+                     DisplayMemberPath="Title" AutomationProperties.Name="Settings sections" />
+        </StackPanel>
+
+        <!-- Page -->
+        <ScrollViewer Grid.Column="1" Style="{StaticResource ListScroll}">
+            <StackPanel Margin="28,8,36,32">
+                <TextBlock Text="{Binding PageTitle}" FontFamily="Segoe UI Variable Display, Segoe UI" FontSize="28" FontWeight="SemiBold" Margin="0,0,0,4" />
+
+                <!-- ===== General ===== -->
+                <StackPanel Visibility="{Binding IsGeneralPage, Converter={StaticResource BoolToVisibility}}">
+                    <TextBlock Style="{StaticResource SectionTitle}" Text="Startup &amp; window" />
+                    <Border Style="{StaticResource Card}">
+                        <DockPanel>
+                            <CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" VerticalAlignment="Center"
+                                      IsChecked="{Binding StartWithWindows, Mode=TwoWay}" AutomationProperties.Name="Start with Windows" />
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Style="{StaticResource CardTitle}" Text="Start with Windows" />
+                                <TextBlock Style="{StaticResource CardText}" Text="Open the widget automatically when you sign in" />
+                            </StackPanel>
+                        </DockPanel>
+                    </Border>
+                    <Border Style="{StaticResource Card}">
+                        <DockPanel>
+                            <CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" VerticalAlignment="Center"
+                                      IsChecked="{Binding AlwaysOnTop, Mode=TwoWay}" AutomationProperties.Name="Always on top" />
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Style="{StaticResource CardTitle}" Text="Always on top" />
+                                <TextBlock Style="{StaticResource CardText}" Text="Keep the widget above other windows" />
+                            </StackPanel>
+                        </DockPanel>
+                    </Border>
+
+                    <TextBlock Style="{StaticResource SectionTitle}" Text="Widget" />
+                    <Border Style="{StaticResource Card}">
+                        <DockPanel>
+                            <CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" VerticalAlignment="Center"
+                                      IsChecked="{Binding CompactMode, Mode=TwoWay}" AutomationProperties.Name="Compact mode" />
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Style="{StaticResource CardTitle}" Text="Compact mode" />
+                                <TextBlock Style="{StaticResource CardText}" Text="Tighter rows; hides the countdown line under each time zone" />
+                            </StackPanel>
+                        </DockPanel>
+                    </Border>
+                    <Border Style="{StaticResource Card}">
+                        <DockPanel>
+                            <Border DockPanel.Dock="Right" Style="{StaticResource SegmentGroup}">
+                                <StackPanel Orientation="Horizontal">
+                                    <RadioButton Style="{StaticResource Segment}" GroupName="Filter" Content="All" IsChecked="{Binding IsFilterAll, Mode=TwoWay}" />
+                                    <RadioButton Style="{StaticResource Segment}" GroupName="Filter" Content="Open and near" IsChecked="{Binding IsFilterOpenAndNear, Mode=TwoWay}" />
+                                    <RadioButton Style="{StaticResource Segment}" GroupName="Filter" Content="Open only" IsChecked="{Binding IsFilterOpen, Mode=TwoWay}" />
+                                </StackPanel>
+                            </Border>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Style="{StaticResource CardTitle}" Text="Show time zones" />
+                                <TextBlock Style="{StaticResource CardText}" Text="Which time zones the widget lists, by their current status" />
+                            </StackPanel>
+                        </DockPanel>
+                    </Border>
+
+                    <TextBlock Style="{StaticResource SectionTitle}" Text="Appearance" />
+                    <Border Style="{StaticResource Card}">
+                        <DockPanel>
+                            <Border DockPanel.Dock="Right" Style="{StaticResource SegmentGroup}">
+                                <StackPanel Orientation="Horizontal">
+                                    <RadioButton Style="{StaticResource Segment}" GroupName="Theme" Content="System" IsChecked="{Binding IsThemeSystem, Mode=TwoWay}" />
+                                    <RadioButton Style="{StaticResource Segment}" GroupName="Theme" Content="Light" IsChecked="{Binding IsThemeLight, Mode=TwoWay}" />
+                                    <RadioButton Style="{StaticResource Segment}" GroupName="Theme" Content="Dark" IsChecked="{Binding IsThemeDark, Mode=TwoWay}" />
+                                </StackPanel>
+                            </Border>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Style="{StaticResource CardTitle}" Text="App theme" />
+                                <TextBlock Style="{StaticResource CardText}" Text="System follows your Windows colour mode" />
+                            </StackPanel>
+                        </DockPanel>
+                    </Border>
+                    <Border Style="{StaticResource Card}">
+                        <DockPanel>
+                            <Border DockPanel.Dock="Right" Style="{StaticResource SegmentGroup}">
+                                <StackPanel Orientation="Horizontal">
+                                    <RadioButton Style="{StaticResource Segment}" GroupName="TimeFormat" Content="12-hour" IsChecked="{Binding Is12Hour, Mode=TwoWay}" />
+                                    <RadioButton Style="{StaticResource Segment}" GroupName="TimeFormat" Content="24-hour" IsChecked="{Binding Is24Hour, Mode=TwoWay}" />
+                                </StackPanel>
+                            </Border>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Style="{StaticResource CardTitle}" Text="Time format" />
+                                <TextBlock Style="{StaticResource CardText}" Text="How times appear in the widget" />
+                            </StackPanel>
+                        </DockPanel>
+                    </Border>
+
+                    <TextBlock Style="{StaticResource SectionTitle}" Text="Local time reference" />
+                    <Border Style="{StaticResource Card}" Padding="0">
+                        <Button Style="{StaticResource RowButton}" Padding="18,12,16,12" MinHeight="62" Command="{Binding GoToLocalTimeCommand}">
+                            <DockPanel>
+                                <Path DockPanel.Dock="Right" Style="{StaticResource Icon}" Data="{StaticResource IconChevronRight}" VerticalAlignment="Center" />
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Style="{StaticResource CardTitle}" Text="Using Windows system time zone" />
+                                    <TextBlock Style="{StaticResource CardText}" Text="{Binding LocalZoneSummary}" />
+                                </StackPanel>
+                            </DockPanel>
+                        </Button>
+                    </Border>
+                </StackPanel>
+
+                <!-- ===== Countries & time zones ===== -->
+                <StackPanel Visibility="{Binding IsCountriesPage, Converter={StaticResource BoolToVisibility}}">
+                    <DockPanel Margin="0,14,0,16">
+                        <Button DockPanel.Dock="Right" Style="{StaticResource AccentButton}" Click="OnAddCountryClick" VerticalAlignment="Center" Margin="16,0,0,0"
+                                AutomationProperties.Name="Add country">
+                            <StackPanel Orientation="Horizontal">
+                                <Path Style="{StaticResource Icon}" Data="{StaticResource IconPlus}" StrokeThickness="1.5" Margin="0,0,6,0" />
+                                <TextBlock Text="Add country" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                        <TextBlock Style="{StaticResource CardText}" FontSize="13" VerticalAlignment="Center"
+                                   Text="Choose which countries appear in the widget and which of their time zones to show. Order here is the order in the widget." />
+                    </DockPanel>
+
+                    <ItemsControl ItemsSource="{Binding Countries}" Focusable="False">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Background="{DynamicResource Layer}" BorderBrush="{DynamicResource Stroke}" BorderThickness="1" CornerRadius="6" Margin="0,0,0,4">
+                                    <StackPanel>
+                                        <DockPanel MinHeight="56" Margin="14,0,8,0">
+                                            <Button x:Name="Unfold" DockPanel.Dock="Right" Style="{StaticResource IconButton}" Command="{Binding ToggleCommand}"
+                                                    ToolTip="Time zones" AutomationProperties.Name="{Binding Name, StringFormat='Time zones for {0}'}">
+                                                <Path x:Name="UnfoldIcon" Style="{StaticResource Icon}" Data="{StaticResource IconChevronDown}" RenderTransformOrigin="0.5,0.5" />
+                                            </Button>
+                                            <Button DockPanel.Dock="Right" Style="{StaticResource IconButton}" Command="{Binding RemoveCommand}"
+                                                    ToolTip="Remove" AutomationProperties.Name="{Binding Name, StringFormat='Remove {0}'}">
+                                                <Path Style="{StaticResource Icon}" Data="{StaticResource IconRemove}" />
+                                            </Button>
+                                            <Button DockPanel.Dock="Right" Style="{StaticResource IconButton}" Command="{Binding MoveDownCommand}" IsEnabled="{Binding CanMoveDown}"
+                                                    ToolTip="Move down" AutomationProperties.Name="{Binding Name, StringFormat='Move {0} down'}">
+                                                <Path Style="{StaticResource Icon}" Data="{StaticResource IconDown}" />
+                                            </Button>
+                                            <Button DockPanel.Dock="Right" Style="{StaticResource IconButton}" Command="{Binding MoveUpCommand}" IsEnabled="{Binding CanMoveUp}"
+                                                    ToolTip="Move up" AutomationProperties.Name="{Binding Name, StringFormat='Move {0} up'}">
+                                                <Path Style="{StaticResource Icon}" Data="{StaticResource IconUp}" />
+                                            </Button>
+                                            <Border DockPanel.Dock="Left" Style="{StaticResource CodeChip}" Margin="0,0,12,0">
+                                                <TextBlock Style="{StaticResource CodeChipText}" Text="{Binding Code}" />
+                                            </Border>
+                                            <StackPanel VerticalAlignment="Center">
+                                                <TextBlock Style="{StaticResource CardTitle}" FontWeight="SemiBold" Text="{Binding Name}" />
+                                                <TextBlock Style="{StaticResource CardText}" Text="{Binding Summary}" />
+                                            </StackPanel>
+                                        </DockPanel>
+
+                                        <Border BorderBrush="{DynamicResource Stroke}" BorderThickness="0,1,0,0" Padding="44,4,8,6"
+                                                Visibility="{Binding IsOpen, Converter={StaticResource BoolToVisibility}}">
+                                            <StackPanel>
+                                            <ItemsControl ItemsSource="{Binding Zones}" Focusable="False">
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate>
+                                                        <DockPanel>
+                                                            <Button DockPanel.Dock="Right" Style="{StaticResource IconButton}" Command="{Binding MoveDownCommand}" IsEnabled="{Binding CanMoveDown}"
+                                                                    ToolTip="Move down" AutomationProperties.Name="{Binding Name, StringFormat='Move {0} down'}">
+                                                                <Path Style="{StaticResource Icon}" Data="{StaticResource IconDown}" />
+                                                            </Button>
+                                                            <Button DockPanel.Dock="Right" Style="{StaticResource IconButton}" Command="{Binding MoveUpCommand}" IsEnabled="{Binding CanMoveUp}"
+                                                                    ToolTip="Move up" AutomationProperties.Name="{Binding Name, StringFormat='Move {0} up'}">
+                                                                <Path Style="{StaticResource Icon}" Data="{StaticResource IconUp}" />
+                                                            </Button>
+                                                            <CheckBox Style="{StaticResource Check}" IsChecked="{Binding IsShown, Mode=TwoWay}" AutomationProperties.Name="{Binding Name}">
+                                                                <DockPanel>
+                                                                    <TextBlock DockPanel.Dock="Right" Text="{Binding Detail}" FontSize="12" Foreground="{DynamicResource T3}"
+                                                                               VerticalAlignment="Center" Margin="12,0,8,0" Typography.NumeralAlignment="Tabular" />
+                                                                    <TextBlock Text="{Binding Name}" VerticalAlignment="Center" />
+                                                                </DockPanel>
+                                                            </CheckBox>
+                                                        </DockPanel>
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+
+                                            <!-- This country's own business hours, in place of the general ones. -->
+                                            <StackPanel DataContext="{Binding Hours}" Margin="10,8,0,4">
+                                                <DockPanel>
+                                                    <CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" VerticalAlignment="Center" Margin="0,0,8,0"
+                                                              IsChecked="{Binding IsCustom, Mode=TwoWay}" AutomationProperties.Name="Own business hours" />
+                                                    <StackPanel VerticalAlignment="Center">
+                                                        <TextBlock Style="{StaticResource CardTitle}" Text="Own business hours" />
+                                                        <TextBlock Style="{StaticResource CardText}" Text="Use different hours and business days for this country" />
+                                                    </StackPanel>
+                                                </DockPanel>
+                                                <WrapPanel Margin="0,10,0,2" Visibility="{Binding IsCustom, Converter={StaticResource BoolToVisibility}}">
+                                                    <Border Style="{StaticResource StepperFrame}" Margin="0,0,8,6">
+                                                        <StackPanel Orientation="Horizontal">
+                                                            <TextBlock Text="{Binding StartText}" MinWidth="70" Margin="10,0,6,0" VerticalAlignment="Center" Typography.NumeralAlignment="Tabular" />
+                                                            <Button Style="{StaticResource StepButton}" Command="{Binding StartEarlierCommand}" ToolTip="Starts 30 minutes earlier" AutomationProperties.Name="Own hours start earlier">
+                                                                <Path Style="{StaticResource Icon}" Data="{StaticResource IconMinus}" />
+                                                            </Button>
+                                                            <Button Style="{StaticResource StepButton}" Command="{Binding StartLaterCommand}" ToolTip="Starts 30 minutes later" AutomationProperties.Name="Own hours start later">
+                                                                <Path Style="{StaticResource Icon}" Data="{StaticResource IconPlus}" />
+                                                            </Button>
+                                                        </StackPanel>
+                                                    </Border>
+                                                    <Border Style="{StaticResource StepperFrame}" Margin="0,0,8,6">
+                                                        <StackPanel Orientation="Horizontal">
+                                                            <TextBlock Text="{Binding EndText}" MinWidth="70" Margin="10,0,6,0" VerticalAlignment="Center" Typography.NumeralAlignment="Tabular" />
+                                                            <Button Style="{StaticResource StepButton}" Command="{Binding EndEarlierCommand}" ToolTip="Ends 30 minutes earlier" AutomationProperties.Name="Own hours end earlier">
+                                                                <Path Style="{StaticResource Icon}" Data="{StaticResource IconMinus}" />
+                                                            </Button>
+                                                            <Button Style="{StaticResource StepButton}" Command="{Binding EndLaterCommand}" ToolTip="Ends 30 minutes later" AutomationProperties.Name="Own hours end later">
+                                                                <Path Style="{StaticResource Icon}" Data="{StaticResource IconPlus}" />
+                                                            </Button>
+                                                        </StackPanel>
+                                                    </Border>
+                                                    <ItemsControl ItemsSource="{Binding Days}" Focusable="False" Margin="-4,0,0,6">
+                                                        <ItemsControl.ItemsPanel>
+                                                            <ItemsPanelTemplate>
+                                                                <StackPanel Orientation="Horizontal" />
+                                                            </ItemsPanelTemplate>
+                                                        </ItemsControl.ItemsPanel>
+                                                        <ItemsControl.ItemTemplate>
+                                                            <DataTemplate>
+                                                                <ToggleButton Style="{StaticResource DayChip}" Content="{Binding Short}" IsChecked="{Binding IsOn, Mode=TwoWay}"
+                                                                              AutomationProperties.Name="{Binding Full, StringFormat='Own business day {0}'}" />
+                                                            </DataTemplate>
+                                                        </ItemsControl.ItemTemplate>
+                                                    </ItemsControl>
+                                                </WrapPanel>
+                                            </StackPanel>
+                                            </StackPanel>
+                                        </Border>
+                                    </StackPanel>
+                                </Border>
+                                <DataTemplate.Triggers>
+                                    <DataTrigger Binding="{Binding IsOpen}" Value="True">
+                                        <Setter TargetName="UnfoldIcon" Property="RenderTransform">
+                                            <Setter.Value>
+                                                <RotateTransform Angle="180" />
+                                            </Setter.Value>
+                                        </Setter>
+                                    </DataTrigger>
+                                </DataTemplate.Triggers>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+
+                <!-- ===== Business hours ===== -->
+                <StackPanel Visibility="{Binding IsBusinessHoursPage, Converter={StaticResource BoolToVisibility}}">
+                    <TextBlock Style="{StaticResource SectionTitle}" Text="Business day" />
+                    <Border Style="{StaticResource Card}">
+                        <DockPanel>
+                            <Border DockPanel.Dock="Right" Style="{StaticResource StepperFrame}">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="{Binding StartText}" MinWidth="76" Margin="10,0,6,0" VerticalAlignment="Center" Typography.NumeralAlignment="Tabular" />
+                                    <Button Style="{StaticResource StepButton}" Command="{Binding StartEarlierCommand}" ToolTip="30 minutes earlier" AutomationProperties.Name="Business day starts earlier">
+                                        <Path Style="{StaticResource Icon}" Data="{StaticResource IconMinus}" />
+                                    </Button>
+                                    <Button Style="{StaticResource StepButton}" Command="{Binding StartLaterCommand}" ToolTip="30 minutes later" AutomationProperties.Name="Business day starts later">
+                                        <Path Style="{StaticResource Icon}" Data="{StaticResource IconPlus}" />
+                                    </Button>
+                                </StackPanel>
+                            </Border>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Style="{StaticResource CardTitle}" Text="Business day starts" />
+                                <TextBlock Style="{StaticResource CardText}" Text="Applied in each country’s own local time" />
+                            </StackPanel>
+                        </DockPanel>
+                    </Border>
+                    <Border Style="{StaticResource Card}">
+                        <DockPanel>
+                            <Border DockPanel.Dock="Right" Style="{StaticResource StepperFrame}">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="{Binding EndText}" MinWidth="76" Margin="10,0,6,0" VerticalAlignment="Center" Typography.NumeralAlignment="Tabular" />
+                                    <Button Style="{StaticResource StepButton}" Command="{Binding EndEarlierCommand}" ToolTip="30 minutes earlier" AutomationProperties.Name="Business day ends earlier">
+                                        <Path Style="{StaticResource Icon}" Data="{StaticResource IconMinus}" />
+                                    </Button>
+                                    <Button Style="{StaticResource StepButton}" Command="{Binding EndLaterCommand}" ToolTip="30 minutes later" AutomationProperties.Name="Business day ends later">
+                                        <Path Style="{StaticResource Icon}" Data="{StaticResource IconPlus}" />
+                                    </Button>
+                                </StackPanel>
+                            </Border>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Style="{StaticResource CardTitle}" Text="Business day ends" />
+                                <TextBlock Style="{StaticResource CardText}" Text="Late end suits clients who answer messages after the office closes" />
+                            </StackPanel>
+                        </DockPanel>
+                    </Border>
+                    <Border Style="{StaticResource Card}">
+                        <DockPanel>
+                            <ItemsControl DockPanel.Dock="Right" ItemsSource="{Binding Days}" Focusable="False" VerticalAlignment="Center">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <StackPanel Orientation="Horizontal" />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <ToggleButton Style="{StaticResource DayChip}" Content="{Binding Short}" IsChecked="{Binding IsOn, Mode=TwoWay}"
+                                                      AutomationProperties.Name="{Binding Full}" />
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Style="{StaticResource CardTitle}" Text="Business days" />
+                                <TextBlock Style="{StaticResource CardText}" Text="Days outside these always show as closed" />
+                            </StackPanel>
+                        </DockPanel>
+                    </Border>
+
+                    <TextBlock Style="{StaticResource SectionTitle}" Text="Warning periods" />
+                    <Border Style="{StaticResource Card}">
+                        <DockPanel>
+                            <Border DockPanel.Dock="Right" Style="{StaticResource StepperFrame}">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="{Binding WarningBeforeText}" MinWidth="76" Margin="10,0,6,0" VerticalAlignment="Center" Typography.NumeralAlignment="Tabular" />
+                                    <Button Style="{StaticResource StepButton}" Command="{Binding WarningBeforeLessCommand}" ToolTip="One hour less" AutomationProperties.Name="Fewer hours before">
+                                        <Path Style="{StaticResource Icon}" Data="{StaticResource IconMinus}" />
+                                    </Button>
+                                    <Button Style="{StaticResource StepButton}" Command="{Binding WarningBeforeMoreCommand}" ToolTip="One hour more" AutomationProperties.Name="More hours before">
+                                        <Path Style="{StaticResource Icon}" Data="{StaticResource IconPlus}" />
+                                    </Button>
+                                </StackPanel>
+                            </Border>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Style="{StaticResource CardTitle}" Text="Warning period before" />
+                                <TextBlock Style="{StaticResource CardText}" Text="Show yellow this long before the business day starts" />
+                            </StackPanel>
+                        </DockPanel>
+                    </Border>
+                    <Border Style="{StaticResource Card}">
+                        <DockPanel>
+                            <Border DockPanel.Dock="Right" Style="{StaticResource StepperFrame}">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="{Binding WarningAfterText}" MinWidth="76" Margin="10,0,6,0" VerticalAlignment="Center" Typography.NumeralAlignment="Tabular" />
+                                    <Button Style="{StaticResource StepButton}" Command="{Binding WarningAfterLessCommand}" ToolTip="One hour less" AutomationProperties.Name="Fewer hours after">
+                                        <Path Style="{StaticResource Icon}" Data="{StaticResource IconMinus}" />
+                                    </Button>
+                                    <Button Style="{StaticResource StepButton}" Command="{Binding WarningAfterMoreCommand}" ToolTip="One hour more" AutomationProperties.Name="More hours after">
+                                        <Path Style="{StaticResource Icon}" Data="{StaticResource IconPlus}" />
+                                    </Button>
+                                </StackPanel>
+                            </Border>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Style="{StaticResource CardTitle}" Text="Warning period after" />
+                                <TextBlock Style="{StaticResource CardText}" Text="Keep yellow this long after the business day ends" />
+                            </StackPanel>
+                        </DockPanel>
+                    </Border>
+
+                    <TextBlock Style="{StaticResource SectionTitle}" Text="What the colours mean" />
+                    <Border Style="{StaticResource Card}" Padding="18,18,18,8">
+                        <StackPanel>
+                            <!-- A business day from midnight to midnight; each stretch is as wide as its hours. -->
+                            <ItemsControl ItemsSource="{Binding Legend}" Height="8" Focusable="False"
+                                          AutomationProperties.Name="A 24-hour day split into closed, near hours and open periods">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <local:WeightedRowPanel Gap="2" />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemContainerStyle>
+                                    <Style TargetType="ContentPresenter">
+                                        <Setter Property="local:WeightedRowPanel.Weight" Value="{Binding Hours}" />
+                                    </Style>
+                                </ItemsControl.ItemContainerStyle>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border x:Name="Stretch" CornerRadius="2" Background="{DynamicResource Off}" />
+                                        <DataTemplate.Triggers>
+                                            <DataTrigger Binding="{Binding Status}" Value="{x:Static core:ActivityStatus.Open}">
+                                                <Setter TargetName="Stretch" Property="Background" Value="{DynamicResource On}" />
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding Status}" Value="{x:Static core:ActivityStatus.Near}">
+                                                <Setter TargetName="Stretch" Property="Background" Value="{DynamicResource Warn}" />
+                                            </DataTrigger>
+                                        </DataTemplate.Triggers>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <Grid Margin="0,6,0,10" TextElement.FontSize="11" TextElement.Foreground="{DynamicResource T3}">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Grid.Column="0" Text="{Binding LegendAxis[0]}" />
+                                <TextBlock Grid.Column="1" Text="{Binding LegendAxis[1]}" />
+                                <TextBlock Grid.Column="2" Text="{Binding LegendAxis[2]}" />
+                                <TextBlock Grid.Column="3" Text="{Binding LegendAxis[3]}" />
+                                <TextBlock Grid.Column="3" Text="{Binding LegendAxis[4]}" HorizontalAlignment="Right" />
+                            </Grid>
+
+                            <Border BorderBrush="{DynamicResource Stroke}" BorderThickness="0,1,0,0" Padding="0,10">
+                                <DockPanel>
+                                    <Ellipse DockPanel.Dock="Left" Width="11" Height="11" Fill="{DynamicResource On}" VerticalAlignment="Center" />
+                                    <TextBlock DockPanel.Dock="Left" Text="Green · Open" FontWeight="SemiBold" Width="110" Margin="14,0,0,0" VerticalAlignment="Center" />
+                                    <TextBlock Style="{StaticResource CardText}" FontSize="13" Text="{Binding OpenDescription}" VerticalAlignment="Center" />
+                                </DockPanel>
+                            </Border>
+                            <Border BorderBrush="{DynamicResource Stroke}" BorderThickness="0,1,0,0" Padding="0,10">
+                                <DockPanel>
+                                    <Viewbox DockPanel.Dock="Left" Width="11" Height="11" VerticalAlignment="Center">
+                                        <Canvas Width="10" Height="10">
+                                            <Ellipse Canvas.Left="0.4" Canvas.Top="0.4" Width="9.2" Height="9.2" StrokeThickness="1.4" Stroke="{DynamicResource Warn}" />
+                                            <Path Data="M5,1.1 A3.9,3.9 0 0 1 5,8.9 Z" Fill="{DynamicResource Warn}" />
+                                        </Canvas>
+                                    </Viewbox>
+                                    <TextBlock DockPanel.Dock="Left" Text="Yellow · Near" FontWeight="SemiBold" Width="110" Margin="14,0,0,0" VerticalAlignment="Center" />
+                                    <TextBlock Style="{StaticResource CardText}" FontSize="13" Text="{Binding NearDescription}" VerticalAlignment="Center" />
+                                </DockPanel>
+                            </Border>
+                            <Border BorderBrush="{DynamicResource Stroke}" BorderThickness="0,1,0,0" Padding="0,10">
+                                <DockPanel>
+                                    <Ellipse DockPanel.Dock="Left" Width="11" Height="11" StrokeThickness="1.5" Stroke="{DynamicResource Off}" VerticalAlignment="Center" />
+                                    <TextBlock DockPanel.Dock="Left" Text="Red · Closed" FontWeight="SemiBold" Width="110" Margin="14,0,0,0" VerticalAlignment="Center" />
+                                    <TextBlock Style="{StaticResource CardText}" FontSize="13" Text="{Binding ClosedDescription}" VerticalAlignment="Center" />
+                                </DockPanel>
+                            </Border>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <!-- ===== Local time ===== -->
+                <StackPanel Visibility="{Binding IsLocalTimePage, Converter={StaticResource BoolToVisibility}}" Margin="0,20,0,0">
+                    <Border Style="{StaticResource Card}" MinHeight="76">
+                        <DockPanel>
+                            <Border DockPanel.Dock="Right" Height="22" CornerRadius="11" Padding="8,0" Background="{DynamicResource Chip}" VerticalAlignment="Center" Margin="16,0,0,0">
+                                <TextBlock Text="Automatic" FontSize="12" Foreground="{DynamicResource T2}" VerticalAlignment="Center" />
+                            </Border>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Style="{StaticResource CardTitle}" FontWeight="SemiBold" Text="Using Windows system time zone" />
+                                <TextBlock Style="{StaticResource CardText}" Text="All differences are measured from this zone. It updates when Windows changes it." />
+                            </StackPanel>
+                        </DockPanel>
+                    </Border>
+                    <Border Style="{StaticResource ValueCard}">
+                        <DockPanel>
+                            <TextBlock DockPanel.Dock="Right" Text="{Binding LocalZoneName}" Foreground="{DynamicResource T2}" VerticalAlignment="Center" />
+                            <TextBlock Style="{StaticResource CardTitle}" Text="Detected time zone" VerticalAlignment="Center" />
+                        </DockPanel>
+                    </Border>
+                    <Border Style="{StaticResource ValueCard}">
+                        <DockPanel>
+                            <TextBlock DockPanel.Dock="Right" Text="{Binding LocalOffsetText}" Foreground="{DynamicResource T2}" VerticalAlignment="Center" Typography.NumeralAlignment="Tabular" />
+                            <TextBlock Style="{StaticResource CardTitle}" Text="Current UTC offset" VerticalAlignment="Center" />
+                        </DockPanel>
+                    </Border>
+                    <Border Style="{StaticResource ValueCard}">
+                        <DockPanel>
+                            <TextBlock DockPanel.Dock="Right" Text="{Binding LocalNowText}" Foreground="{DynamicResource T2}" VerticalAlignment="Center" Typography.NumeralAlignment="Tabular" />
+                            <TextBlock Style="{StaticResource CardTitle}" Text="Local time now" VerticalAlignment="Center" />
+                        </DockPanel>
+                    </Border>
+                    <Border Style="{StaticResource ValueCard}">
+                        <DockPanel>
+                            <TextBlock DockPanel.Dock="Right" Text="{Binding DaylightSavingText}" Foreground="{DynamicResource T2}" VerticalAlignment="Center" />
+                            <TextBlock Style="{StaticResource CardTitle}" Text="Daylight saving time" VerticalAlignment="Center" />
+                        </DockPanel>
+                    </Border>
+                    <Button Style="{StaticResource LinkButton}" Content="Change time zone in Windows Settings › Time &amp; language" Click="OnWindowsTimeSettingsClick" Margin="0,12,0,0" />
+                </StackPanel>
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</Window>
