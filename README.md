@@ -58,6 +58,8 @@ Every change is applied and saved at once.
 
 ### Time zones and daylight saving
 
+The catalog covers every country and territory that Windows has time zone data for, with all of their zones; it is generated from the [Unicode CLDR](https://cldr.unicode.org/) mapping of Windows time zones to territories by `tools\make-catalog.ps1`.
+
 Times come from the time zone data in Windows, per zone and for the current moment; no fixed offsets are stored. Regions whose clocks can differ are separate zones (Sydney and Brisbane, Denver and Phoenix). The widget follows changes to your system clock and time zone while it runs.
 
 ### Where settings are kept

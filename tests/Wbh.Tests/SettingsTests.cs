@@ -23,7 +23,7 @@ namespace Wbh.Tests
 
             Assert.Equal(new[] { "US", "CA", "GB", "DE", "IN", "AU", "NZ" }, Codes(settings));
             Assert.Equal(new[] { "CA", "DE", "IN" }, settings.Countries!.Where(c => c.Collapsed).Select(c => c.Code).ToArray());
-            Assert.Equal(7, Country(settings, "US").Zones!.Count);
+            Assert.Equal(Catalog.Find("US")!.Zones.Count, Country(settings, "US").Zones!.Count);
             Assert.Equal(4, Country(settings, "US").Zones!.Count(z => z.Shown));
             Assert.Equal(540, settings.BusinessHours!.StartMinutes);
             Assert.Equal(1260, settings.BusinessHours.EndMinutes);
@@ -158,7 +158,7 @@ namespace Wbh.Tests
                 var loaded = SettingsStore.Load(folder.SettingsFile, Catalog, out _);
 
                 var zones = Country(loaded, "AU").Zones!;
-                Assert.Equal(5, zones.Count);
+                Assert.Equal(Catalog.Find("AU")!.Zones.Count, zones.Count);
                 Assert.Equal("AUS Eastern Standard Time", zones[0].Id);
                 Assert.Equal(1, zones.Count(z => z.Shown));
             }

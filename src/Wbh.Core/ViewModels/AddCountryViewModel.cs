@@ -99,7 +99,7 @@ namespace Wbh.Core.ViewModels
             var utcNow = clock.UtcNow;
             var selected = new HashSet<string>((settings.Current.Countries ?? new List<CountrySettings>()).Select(c => c.Code ?? string.Empty), StringComparer.OrdinalIgnoreCase);
 
-            foreach (var country in settings.Catalog.Countries.OrderBy(c => c.Name, StringComparer.OrdinalIgnoreCase))
+            foreach (var country in settings.Catalog.Countries.OrderBy(c => c.Name, StringComparer.InvariantCultureIgnoreCase))
             {
                 var zones = new List<AddZoneViewModel>();
                 var offsets = new List<TimeSpan>();
