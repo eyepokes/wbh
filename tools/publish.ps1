@@ -29,7 +29,8 @@ function Stop-Publish([string]$why) {
     exit 1
 }
 
-if (git status --porcelain) { Stop-Publish "the working tree has uncommitted changes." }
+# Only committed work is published, so uncommitted changes in this folder would be left behind.
+if (git status --porcelain -- $prefix) { Stop-Publish "there are uncommitted changes under $prefix/." }
 
 if (-not $Url) { $Url = git config publish.url }
 if (-not $Url -and -not $DryRun) { Stop-Publish "no public repository address. Set it with: git config publish.url <address>" }
