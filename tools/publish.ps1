@@ -19,7 +19,9 @@ param(
     [switch]$DryRun
 )
 
-$ErrorActionPreference = "Stop"
+# git reports progress on its error stream; that must not be treated as a failure. Every step
+# below checks its own result instead.
+$ErrorActionPreference = "Continue"
 $root = (git rev-parse --show-toplevel).Trim()
 $prefix = "app"
 Set-Location $root
@@ -45,8 +47,8 @@ if ($Tag) {
 }
 
 # The public history: only commits that touched this folder, with paths starting at it.
-$split = (git subtree split --prefix=$prefix 2>$null | Select-Object -Last 1).Trim()
-if (-not $split) { Stop-Publish "could not build the public history." }
+$split = "$(git subtree split -q --prefix=$prefix 2>$null | Select-Object -Last 1)".Trim()
+if ($split -notmatch "^[0-9a-f]{40}$") { Stop-Publish "could not build the public history." }
 
 # Private material must never be in what is published. Two things are checked: the name of
 # the private planning folder, and the address of the private server this clone pushes to.
