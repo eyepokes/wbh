@@ -27,11 +27,36 @@ namespace Wbh.App
         private SettingsViewModel? _settingsViewModel;
         private SettingsWindow? _settingsWindow;
 
-        /// <summary>Where preferences are kept: %LOCALAPPDATA%\WorldBusinessHours\settings.json.</summary>
-        public static string SettingsPath => Path.Combine(
+        /// <summary>Where preferences are kept by default: %LOCALAPPDATA%\WorldBusinessHours\settings.json.</summary>
+        public static string DefaultSettingsPath => Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
             "WorldBusinessHours",
             "settings.json");
+
+        /// <summary>
+        /// The settings file for this run: the one named by "--settings &lt;path&gt;" on the command
+        /// line, otherwise the default. A separate file lets the application run on a clean or
+        /// portable set of preferences without touching the user's own.
+        /// </summary>
+        internal static string ResolveSettingsPath(string[] args)
+        {
+            for (var i = 0; i < args.Length - 1; i++)
+            {
+                if (string.Equals(args[i], "--settings", StringComparison.OrdinalIgnoreCase) && !string.IsNullOrWhiteSpace(args[i + 1]))
+                {
+                    try
+                    {
+                        return Path.GetFullPath(args[i + 1]);
+                    }
+                    catch (Exception e) when (e is ArgumentException || e is NotSupportedException || e is PathTooLongException)
+                    {
+                        // Not a usable path; fall back to the default location.
+                    }
+                }
+            }
+
+            return DefaultSettingsPath;
+        }
 
         protected override void OnStartup(StartupEventArgs e)
         {
@@ -42,7 +67,7 @@ namespace Wbh.App
 
             base.OnStartup(e);
 
-            _settings = new SettingsService(SettingsPath, CountryCatalog.BuiltIn);
+            _settings = new SettingsService(ResolveSettingsPath(e.Args), CountryCatalog.BuiltIn);
             _theme = new ThemeService(this, _settings);
             _theme.Apply();
 
